@@ -24,6 +24,240 @@ body:not(.auth-locked) .login-screen{display:none!important}
 .login-footnote{font-size:11px;color:var(--muted);margin:18px 0 0;text-align:center}
 .login-reset{display:block;background:transparent;color:var(--green2);text-decoration:underline;padding:10px 0 0;margin:8px auto 0;font-size:12px;font-weight:650}
 @media(max-width:650px){.wrap{padding:14px}.grid{grid-template-columns:1fr 1fr}.grid .card:last-child{grid-column:1/-1}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.top .wrap{align-items:flex-start}.brand{font-size:20px}.stat{font-size:22px}.card{padding:14px}}
+
+/* --- Darjeeling visual refresh --- */
+:root{
+  --green:#123d34;
+  --green2:#246657;
+  --mint:#e7f2eb;
+  --cream:#f4f6f1;
+  --ink:#172a24;
+  --muted:#687970;
+  --line:#e1e9e2;
+  --red:#b44848;
+  --gold:#d5a65e;
+  --card:#ffffff;
+  --lift:0 14px 36px rgba(24,57,43,.075);
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 92% 2%,rgba(213,166,94,.09),transparent 26rem),
+    linear-gradient(180deg,#edf3ed 0,var(--cream) 420px);
+  color:var(--ink);
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  letter-spacing:-.012em;
+}
+.wrap{max-width:1180px;padding:22px 24px}
+.top{
+  position:relative;overflow:hidden;
+  padding:25px 0 22px;
+  background:linear-gradient(112deg,#10392f 0%,#185143 52%,#286958 100%);
+  box-shadow:0 10px 30px rgba(16,57,47,.13);
+}
+.top:after{
+  content:"";position:absolute;right:-90px;top:-155px;width:440px;height:330px;
+  border:1px solid rgba(255,255,255,.10);border-radius:50%;
+  box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);
+  pointer-events:none;
+}
+.top .wrap{position:relative;z-index:1}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1px}
+.brand:first-letter{font-size:27px}
+.sub{color:#d7e8df;font-size:13px;letter-spacing:0}
+.build-tag{
+  border:1px solid rgba(243,218,168,.45);background:rgba(255,255,255,.08);
+  color:#f5dfb2;padding:3px 9px;border-radius:99px;font-size:10px;
+}
+.top button{
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);
+  border-radius:12px;color:white;padding:10px 14px;
+}
+.top button:hover{background:rgba(255,255,255,.19);transform:translateY(-1px)}
+.trip-banner{
+  position:relative;isolation:isolate;overflow:hidden;min-height:190px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:27px 34px;margin:4px 0 12px;border-radius:24px;
+  color:#f8fbf7;
+  background:linear-gradient(112deg,#183f35 0%,#285e4e 58%,#66816a 100%);
+  box-shadow:0 16px 38px rgba(20,60,47,.13);
+}
+.trip-banner:after{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.38;
+  background:radial-gradient(circle at 76% 20%,rgba(239,208,150,.55),transparent 11rem),
+             radial-gradient(circle at 100% 100%,rgba(255,255,255,.13),transparent 18rem);
+}
+.trip-banner-copy{position:relative;z-index:2;max-width:650px}
+.trip-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;color:#f1d59f}
+.trip-banner h1{font-size:clamp(25px,3.3vw,38px);line-height:1.13;letter-spacing:-1.3px;margin:10px 0 8px;font-weight:900}
+.trip-banner h1 em{font-style:normal;color:#f1d59f}
+.trip-banner p{margin:0;color:#e0ebe3;font-size:14px;letter-spacing:0}
+.trip-art{position:relative;align-self:stretch;width:290px;min-width:210px;min-height:130px}
+.trip-sun{position:absolute;width:76px;height:76px;border-radius:50%;right:65px;top:0;background:linear-gradient(145deg,#f6d79c,#d9a65c);box-shadow:0 0 34px rgba(244,211,154,.25)}
+.peak{position:absolute;bottom:12px;display:block;width:245px;height:125px;clip-path:polygon(0 100%,40% 18%,51% 42%,66% 0,100% 100%)}
+.peak-back{right:-8px;background:linear-gradient(145deg,#9bb5a1,#698b78);opacity:.85}
+.peak-front{right:22px;bottom:0;background:linear-gradient(150deg,#517966,#204d40);transform:scale(.82);transform-origin:bottom right}
+.trip-art-label{position:absolute;bottom:0;right:0;color:#e6d4ac;font-size:9px;letter-spacing:.18em;font-weight:800}
+.tabs{
+  position:sticky;top:0;z-index:25;gap:9px;padding:15px 0 17px;
+  background:linear-gradient(180deg,rgba(244,246,241,.97),rgba(244,246,241,.88));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  scrollbar-width:thin;
+}
+.tabs button{
+  white-space:nowrap;background:#e8eee8;color:#31574a;
+  border:1px solid rgba(29,79,61,.06);border-radius:13px;
+  padding:11px 17px;box-shadow:0 2px 6px rgba(24,57,43,.025);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.tabs button:hover{transform:translateY(-2px);background:#dfeae1;box-shadow:0 6px 14px rgba(24,57,43,.08)}
+.tabs button.active{
+  color:#fff;background:linear-gradient(135deg,#17483b,#246653);
+  border-color:transparent;box-shadow:0 7px 16px rgba(23,70,56,.2);
+}
+.page.active{animation:pageRise .25s ease both}
+@keyframes pageRise{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.grid{gap:16px}
+.card{
+  position:relative;background:rgba(255,255,255,.94);border:1px solid rgba(209,224,213,.9);
+  border-radius:21px;padding:21px;margin-bottom:17px;
+  box-shadow:0 5px 18px rgba(27,65,48,.045);
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;
+}
+.card:hover{box-shadow:var(--lift);border-color:#d3e1d6}
+.grid .card{min-height:122px;overflow:hidden}
+.grid .card:after{
+  content:"";position:absolute;right:-28px;bottom:-52px;width:132px;height:132px;
+  border-radius:50%;background:rgba(53,117,85,.055);pointer-events:none;
+}
+.grid .card:nth-child(2):after{background:rgba(213,166,94,.10)}
+.grid .card:nth-child(3):after{background:rgba(67,124,149,.08)}
+.eyebrow{color:#71847a;font-size:10px;letter-spacing:.14em}
+.stat{font-size:30px;font-weight:900;letter-spacing:-1px;color:#193f33}
+h2{font-size:19px;letter-spacing:-.45px;font-weight:850;margin:2px 0 16px}
+h2:after{content:"";display:block;width:27px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),#e5d3ad);margin-top:8px}
+h3{font-weight:800;letter-spacing:-.2px}
+.muted{color:#718078}
+.row{gap:13px}
+.actions{gap:8px}
+button{
+  border-radius:12px;padding:12px 17px;font-weight:800;letter-spacing:-.1px;
+  box-shadow:0 2px 5px rgba(18,61,52,.06);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 7px 16px rgba(18,61,52,.14)}
+button:active:not(:disabled){transform:translateY(0)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(213,166,94,.48);outline-offset:2px;
+}
+.secondary{background:#eaf1eb;color:#1f5745;border:1px solid #dce8de}
+.secondary:hover:not(:disabled){background:#deebe1}
+.danger{background:#fff0ee;color:#a63e3e;border:1px solid #f4d9d5}
+.danger:hover:not(:disabled){background:#ffe4e0}
+.small{padding:8px 12px;font-size:12px;border-radius:10px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12px;font-weight:850;color:#40564b;margin-bottom:7px;letter-spacing:.01em}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px 14px;border:1px solid #dce6de;border-radius:13px;
+  background:#fcfdfb;color:var(--ink);outline:none;
+  box-shadow:inset 0 1px 2px rgba(24,57,43,.025);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:#67947d;background:#fff;box-shadow:0 0 0 4px rgba(61,126,89,.10);
+}
+.field input::placeholder,.field textarea::placeholder{color:#9aa69f}
+.formgrid{gap:0 15px}
+.beneficiary-trigger{background:#fcfdfb;border-color:#dce6de;border-radius:13px;padding:13px 14px}
+.beneficiary-trigger:hover{background:#f4f8f4;box-shadow:none}
+.beneficiary-menu{border-color:#dce7de;border-radius:16px;box-shadow:0 18px 38px rgba(22,57,42,.16)}
+.beneficiary-option{border-radius:10px}
+.beneficiary-option:hover{background:#f0f6f0}
+.beneficiary-chip{background:#e8f3e9;border:1px solid #d7e9da;padding:5px 10px}
+.pill{background:#e8f2e8;color:#235b46;border:1px solid #dcebdc;padding:5px 10px}
+.item{padding:15px 0;border-bottom:1px solid #edf1ed}
+.item:last-child{border:0}
+.amount{font-weight:850;color:#1b4638}
+.positive{color:#23734e}
+.negative{color:#b44848}
+.balance-line{padding:13px 0;border-bottom:1px solid #edf1ed}
+.balance-line strong{font-size:14px}
+.friend-card{padding:13px 0}
+.repayment-entry{
+  padding:17px;border:1px solid #e4ece5;border-radius:16px;
+  margin:10px 0;background:linear-gradient(135deg,#fff,#f9fbf8);
+  box-shadow:0 3px 10px rgba(24,57,43,.035);
+}
+.repayment-entry:last-child{border-bottom:1px solid #e4ece5}
+.repayment-summary{align-items:flex-start}
+.repayment-actions{padding-top:2px}
+.repayment-actions button{min-width:118px}
+.empty{padding:32px 20px;border:1px dashed #d8e4d9;border-radius:16px;background:#fbfcfa;color:#78877e}
+.notice{background:#fff8e9;border-color:#f0dfbd;border-radius:15px;line-height:1.6}
+.pill,.build-tag{font-weight:800}
+footer{padding:32px 10px 24px;color:#8a968f}
+.login-screen{
+  background:
+    radial-gradient(circle at 12% 12%,rgba(217,235,220,.95),transparent 30%),
+    radial-gradient(circle at 88% 85%,rgba(230,211,171,.3),transparent 28%),
+    var(--cream);
+}
+.login-card{
+  border-radius:25px;padding:32px;border:1px solid #e0e9e1;
+  box-shadow:0 24px 65px rgba(20,60,47,.12);
+}
+.login-mark{background:linear-gradient(145deg,#e7f3e9,#f8efd9);box-shadow:inset 0 0 0 1px #dce9dc}
+.login-card h1{letter-spacing:-.9px}
+.login-submit{background:linear-gradient(135deg,#17483b,#286b56);border-radius:14px}
+.login-reset{color:#356e58}
+@media(max-width:760px){
+  .wrap{padding:17px}
+  .trip-banner{min-height:155px;padding:22px 23px}
+  .trip-art{width:200px;min-width:150px;opacity:.8}
+  .trip-sun{width:56px;height:56px;right:45px}
+  .peak{width:180px;height:100px}
+  .tabs{margin:0 -17px;padding:12px 17px 15px;top:0}
+  .tabs button{padding:10px 13px;font-size:13px}
+  .card{padding:18px}
+}
+@media(max-width:560px){
+  .wrap{padding:14px}
+  .top{padding:18px 0 16px}
+  .top .wrap{align-items:center}
+  .brand{font-size:20px}
+  .sub{font-size:11px;max-width:260px;line-height:1.5}
+  .build-tag{display:inline-block;margin:3px 0 0;font-size:9px}
+  .top .actions{gap:6px}
+  .top button{padding:8px 10px;font-size:11px}
+  .trip-banner{display:block;min-height:170px;padding:20px;border-radius:19px;margin:2px 0 8px}
+  .trip-banner h1{font-size:25px;max-width:290px}
+  .trip-banner p{font-size:12px;max-width:280px}
+  .trip-art{position:absolute;right:0;bottom:0;width:145px;height:112px;min-width:0;opacity:.55}
+  .trip-sun{width:48px;height:48px;right:33px;top:3px}
+  .peak{width:145px;height:83px;bottom:5px}
+  .trip-art-label{font-size:7px;right:8px}
+  .tabs{margin:0 -14px;padding:11px 14px 13px;gap:7px}
+  .tabs button{padding:9px 12px;font-size:12px}
+  .grid{grid-template-columns:1fr 1fr;gap:9px}
+  .grid .card{min-height:105px;padding:14px}
+  .grid .card:last-child{grid-column:1/-1}
+  .stat{font-size:25px}
+  .card{padding:16px;border-radius:17px;margin-bottom:12px}
+  h2{font-size:17px}
+  .formgrid{grid-template-columns:1fr}
+  .wide{grid-column:auto}
+  .field input,.field select,.field textarea{padding:12px}
+  .repayment-entry{padding:13px}
+  .repayment-actions button{min-width:0;flex:1}
+  .actions button{flex:0 0 auto}
+  .row{gap:8px}
+  .login-card{padding:24px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -53,6 +287,19 @@ body:not(.auth-locked) .login-screen{display:none!important}
 </section>
 <header class="top"><div class="wrap"><div><div class="brand">🏔️ Darjeeling Trip Splitter</div><div class="sub">Shared expenses, sorted simply · Main user: Rahul <span class="build-tag">Repayment controls · 24 Dec 2026</span></div></div><div class="actions"><button id="backupTop" class="small">⬇ Backup</button><button id="logoutBtn" class="small">Log out</button></div></div></header>
 <main class="wrap">
+<section class="trip-banner" aria-label="Darjeeling trip">
+  <div class="trip-banner-copy">
+    <span class="trip-kicker">DARJEELING · THE HIMALAYAN GETAWAY</span>
+    <h1>The hills are calling.<br><em>Keep the expenses easy.</em></h1>
+    <p>Shared memories, clear balances, and every rupee in its place.</p>
+  </div>
+  <div class="trip-art" aria-hidden="true">
+    <span class="trip-sun"></span>
+    <span class="peak peak-back"></span>
+    <span class="peak peak-front"></span>
+    <span class="trip-art-label">27.04° N · 88.26° E</span>
+  </div>
+</section>
 <nav class="tabs">
 <button class="active" data-page="dashboard">Dashboard</button><button data-page="expenses">Expenses</button><button data-page="friends">Friends</button><button data-page="repayments">Repayments</button><button data-page="backup">Backup / Restore</button>
 </nav>
