@@ -21,6 +21,7 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
 .login-error{color:var(--red);font-size:13px;min-height:0;margin:0}
 .login-error:not(:empty){margin:0 0 10px}
 .login-footnote{font-size:11px;color:var(--muted);margin:18px 0 0;text-align:center}
+.login-reset{display:block;background:transparent;color:var(--green2);text-decoration:underline;padding:10px 0 0;margin:8px auto 0;font-size:12px;font-weight:650}
 @media(max-width:650px){.wrap{padding:14px}.grid{grid-template-columns:1fr 1fr}.grid .card:last-child{grid-column:1/-1}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.top .wrap{align-items:flex-start}.brand{font-size:20px}.stat{font-size:22px}.card{padding:14px}}
 </style>
 </head>
@@ -110,8 +111,8 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
 (function(){
   'use strict';
   const ACCOUNT_ID = '8621904055';
-  const CREDENTIAL_KEY = 'darjeelingTripLocalCredentialV2';
-  const SESSION_KEY = 'darjeelingTripLocalSessionV2';
+  const CREDENTIAL_KEY = 'darjeelingTripLocalCredentialV3';
+  const SESSION_KEY = 'darjeelingTripLocalSessionV3';
   const ITERATIONS = 150000;
   const form = document.getElementById('loginForm');
   const idInput = document.getElementById('loginUserId');
@@ -137,6 +138,11 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
   confirmWrap.innerHTML = '<label for="loginPasswordConfirm">Confirm password</label><input id="loginPasswordConfirm" type="password" autocomplete="new-password" placeholder="Enter the password again">';
   form.insertBefore(confirmWrap, errorMessage);
   const confirmInput = document.getElementById('loginPasswordConfirm');
+  const resetButton = document.createElement('button');
+  resetButton.type = 'button';
+  resetButton.className = 'login-reset';
+  resetButton.textContent = 'Reset password on this browser';
+  form.appendChild(resetButton);
 
   function toBase64(bytes) {
     let binary = '';
@@ -183,6 +189,7 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
       ? 'Create a password for this browser. Your trip data stays on this device.'
       : 'Sign in to open your Darjeeling Trip Splitter.';
     submitButton.textContent = setup ? 'Set password & log in' : 'Log in';
+    resetButton.classList.toggle('hidden', setup);
     footnote.textContent = 'Browser-local lock only · Not a cloud account or secure website authentication.';
   }
 
@@ -202,6 +209,21 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
     confirmInput.type = show ? 'text' : 'password';
     toggleButton.textContent = show ? 'Hide' : 'Show';
     toggleButton.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  resetButton.addEventListener('click', function(){
+    if (!window.confirm('Reset this browser login? Your trip expenses and friend records will not be deleted.')) return;
+    try {
+      localStorage.removeItem(CREDENTIAL_KEY);
+      localStorage.removeItem(SESSION_KEY);
+    } catch (error) {}
+    credential = null;
+    isSetup = true;
+    setMode(true);
+    form.reset();
+    idInput.value = ACCOUNT_ID;
+    errorMessage.textContent = '';
+    document.body.classList.add('auth-locked');
   });
 
   form.addEventListener('submit', async function(event){
