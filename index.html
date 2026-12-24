@@ -608,7 +608,323 @@ function renderFriendDetail(){let f=data.friends.find(x=>x.id===currentFriend);i
 let tx=[];data.expenses.forEach(e=>{let share=+(e.shares?.[f.id]||0);if(e.payer===f.id||share>0)tx.push({date:e.date,title:e.description,detail:`${e.category} · Paid by ${person(e.payer)} · Share ${money(share)}`,amount:(e.payer===f.id?Number(e.amount):0)-share})});document.getElementById('detailTransactions').innerHTML=tx.sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<div class="item row"><div><strong>${esc(t.title)}</strong><div class="muted">${esc(t.date)} · ${esc(t.detail)}</div></div><strong class="${t.amount>=0?'positive':'negative'}">${t.amount>=0?'+':'−'}${money(Math.abs(t.amount))}</strong></div>`).join('')||'<div class="empty">No expenses involving this friend.</div>';
 let reps=data.repayments.filter(r=>r.from===f.id||r.to===f.id);document.getElementById('detailRepayments').innerHTML=reps.map(r=>`<div class="item row"><div><strong>${esc(person(r.from))} paid ${esc(person(r.to))}</strong><div class="muted">${esc(r.date)} · ${esc(r.note||'Repayment')}</div></div><strong>${money(r.amount)}</strong></div>`).join('')||'<div class="empty">No repayments.</div>'}
 function statementRows(fid){let rows=[];data.expenses.forEach(e=>{let share=+(e.shares?.[fid]||0);if(e.payer===fid||share>0)rows.push({date:e.date,desc:e.description,category:e.category,paid:e.payer===fid?Number(e.amount):0,share})});return rows.sort((a,b)=>a.date.localeCompare(b.date))}
-function makePdf(){if(!currentFriend)return null;if(!window.jspdf)return alert('PDF library could not load. Connect to the internet and refresh.'),null;let {jsPDF}=window.jspdf,doc=new jsPDF(),f=person(currentFriend),rows=statementRows(currentFriend),reps=data.repayments.filter(r=>r.from===currentFriend||r.to===currentFriend),bal=getBalances()[currentFriend]||0,y=20;doc.setFontSize(18);doc.text('Darjeeling Trip - Expense Statement',14,y);y+=10;doc.setFontSize(11);doc.text('For: '+f,14,y);doc.text('Generated: '+today(),140,y);y+=10;doc.setFont(undefined,'bold');doc.text('Date',14,y);doc.text('Item',42,y);doc.text('Category',105,y);doc.text('Paid',145,y);doc.text('Share',175,y,{align:'right'});y+=4;doc.line(14,y,196,y);y+=7;doc.setFont(undefined,'normal');rows.forEach(r=>{if(y>270){doc.addPage();y=20}doc.text(r.date,14,y);doc.text(String(r.desc).slice(0,30),42,y);doc.text(r.category,105,y);doc.text(r.paid?Number(r.paid).toFixed(2):'-',145,y);doc.text(Number(r.share).toFixed(2),175,y,{align:'right'});y+=7});y+=4;if(y>260){doc.addPage();y=20}doc.setFont(undefined,'bold');doc.text('Repayments',14,y);y+=8;doc.setFont(undefined,'normal');reps.forEach(r=>{if(y>275){doc.addPage();y=20}doc.text(`${r.date}  ${person(r.from)} → ${person(r.to)}  ${r.note||'Repayment'}  ₹${Number(r.amount).toFixed(2)}`,14,y);y+=7});y+=8;doc.line(14,y,196,y);y+=10;doc.setFontSize(14);doc.setFont(undefined,'bold');let conclusion=bal>.005?`${f} will receive ₹${bal.toFixed(2)}`:bal<-.005?`${f} has to pay ₹${(-bal).toFixed(2)}`:'All settled up';doc.text('Final amount: '+conclusion,14,y);doc.setFontSize(9);doc.setFont(undefined,'normal');doc.text('Prepared using Darjeeling Trip Splitter',14,287);return {doc,name:`Darjeeling-Bill-${f.replace(/[^a-z0-9]+/gi,'-')}.pdf`}}
+function makePdf(){
+if(!currentFriend)return null;
+if(!window.jspdf)return alert('PDF library could not load. Connect to the internet and refresh.'),null;
+
+const jsPDF=window.jspdf.jsPDF;
+const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+const pageW=doc.internal.pageSize.getWidth();
+const pageH=doc.internal.pageSize.getHeight();
+const margin=16;
+const contentW=pageW-(margin*2);
+const bottomLimit=pageH-18;
+const friendName=person(currentFriend);
+const tripName=data.tripName||'Darjeeling Trip';
+const generatedDate=new Date();
+let y=0;
+
+const colors={
+  forest:[18,61,52],
+  forest2:[35,91,71],
+  gold:[213,166,94],
+  ink:[31,48,40],
+  muted:[108,126,115],
+  line:[224,233,225],
+  pale:[245,248,244],
+  paleGreen:[232,243,234],
+  paleRed:[251,239,236],
+  red:[169,67,61],
+  white:[255,255,255]
+};
+const setText=(rgb)=>doc.setTextColor(rgb[0],rgb[1],rgb[2]);
+const setFill=(rgb)=>doc.setFillColor(rgb[0],rgb[1],rgb[2]);
+const setDraw=(rgb)=>doc.setDrawColor(rgb[0],rgb[1],rgb[2]);
+const amountText=(value)=>'INR '+Math.abs(Number(value||0)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dateText=(value)=>{
+  if(!value)return '-';
+  const parts=String(value).split('-');
+  if(parts.length===3){
+    const d=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));
+    if(!Number.isNaN(d.getTime()))return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  return String(value);
+};
+const expenses=data.expenses
+  .filter(e=>e.payer===currentFriend||Number(e.shares&&e.shares[currentFriend]||0)>0)
+  .sort((a,b)=>String(a.date).localeCompare(String(b.date)))
+  .map(e=>({
+    date:e.date,
+    description:e.description||'Expense',
+    category:e.category||'Other',
+    paidBy:person(e.payer),
+    paid:e.payer===currentFriend?Number(e.amount||0):0,
+    share:Number(e.shares&&e.shares[currentFriend]||0)
+  }));
+const repayments=data.repayments
+  .filter(r=>r.from===currentFriend||r.to===currentFriend)
+  .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+const totalPaid=expenses.reduce((sum,e)=>sum+e.paid,0);
+const totalShare=expenses.reduce((sum,e)=>sum+e.share,0);
+const repaidOut=repayments.filter(r=>r.from===currentFriend).reduce((sum,r)=>sum+Number(r.amount||0),0);
+const repaidIn=repayments.filter(r=>r.to===currentFriend).reduce((sum,r)=>sum+Number(r.amount||0),0);
+const balance=Number(getBalances()[currentFriend]||0);
+
+doc.setProperties({
+  title:tripName+' - Expense Statement - '+friendName,
+  subject:'Trip expense and repayment statement',
+  author:'Darjeeling Trip Splitter',
+  creator:'Darjeeling Trip Splitter'
+});
+
+function drawFirstHeader(){
+  setFill(colors.forest);
+  doc.rect(0,0,pageW,48,'F');
+  setFill(colors.gold);
+  doc.rect(0,46.5,pageW,1.5,'F');
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(8);
+  setText([225,238,228]);
+  doc.text('DARJEELING  /  TRIP FINANCES',margin,12);
+
+  doc.setFontSize(21);
+  setText(colors.white);
+  doc.text('Expense statement',margin,24);
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  setText([220,235,223]);
+  doc.text(tripName,margin,33);
+  doc.text('Prepared for: '+friendName,margin,41);
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  setText([225,238,228]);
+  doc.text('GENERATED',pageW-margin,13,{align:'right'});
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10);
+  setText(colors.white);
+  doc.text(dateText(generatedDate.getFullYear()+'-'+String(generatedDate.getMonth()+1).padStart(2,'0')+'-'+String(generatedDate.getDate()).padStart(2,'0')),pageW-margin,20,{align:'right'});
+}
+
+function drawContinuationHeader(){
+  setFill(colors.forest);
+  doc.rect(0,0,pageW,20,'F');
+  setFill(colors.gold);
+  doc.rect(0,19,pageW,1,'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(9);
+  setText(colors.white);
+  doc.text(tripName+'  /  '+friendName+' statement',margin,12.5);
+  y=29;
+}
+
+function drawMetricCard(x,label,value){
+  const cardW=(contentW-8)/3;
+  setFill(colors.pale);
+  doc.roundedRect(x,54,cardW,27,3,3,'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  setText(colors.muted);
+  doc.text(label.toUpperCase(),x+3.5,61);
+  doc.setFontSize(10.3);
+  setText(colors.ink);
+  doc.text(value,x+3.5,73);
+}
+
+function drawTableHeader(columns,widths){
+  setFill(colors.forest2);
+  doc.roundedRect(margin,y,contentW,9,1.5,1.5,'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7.5);
+  setText(colors.white);
+  let x=margin;
+  columns.forEach((label,index)=>{
+    doc.text(label,x+2.2,y+5.9);
+    x+=widths[index];
+  });
+  y+=9;
+}
+
+function drawTableRow(values,widths,rowIndex,alignRightIndexes=[]){
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  const prepared=values.map((value,index)=>{
+    const maxWidth=widths[index]-4.2;
+    return doc.splitTextToSize(String(value==null?'':value),maxWidth);
+  });
+  const maxLines=Math.max(1,...prepared.map(lines=>lines.length));
+  const lineH=4.1;
+  const rowH=Math.max(9,maxLines*lineH+4.2);
+
+  if(y+rowH>bottomLimit){
+    doc.addPage();
+    drawContinuationHeader();
+    return {pageBreak:true};
+  }
+
+  if(rowIndex%2===0){
+    setFill(colors.pale);
+    doc.rect(margin,y,contentW,rowH,'F');
+  }
+  setDraw(colors.line);
+  doc.setLineWidth(.18);
+  doc.line(margin,y+rowH,margin+contentW,y+rowH);
+
+  let x=margin;
+  prepared.forEach((lines,index)=>{
+    setText(colors.ink);
+    if(alignRightIndexes.includes(index)){
+      doc.text(lines,x+widths[index]-2.2,y+4.5,{align:'right'});
+    }else{
+      doc.text(lines,x+2.2,y+4.5,{lineHeightFactor:1.0});
+    }
+    x+=widths[index];
+  });
+  y+=rowH;
+  return {pageBreak:false};
+}
+
+function drawSectionTitle(title,subtitle){
+  if(y+16>bottomLimit){
+    doc.addPage();
+    drawContinuationHeader();
+  }
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(13);
+  setText(colors.ink);
+  doc.text(title,margin,y);
+  y+=5;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7.8);
+  setText(colors.muted);
+  doc.text(subtitle,margin,y);
+  y+=7;
+}
+
+drawFirstHeader();
+drawMetricCard(margin,'Paid by friend',amountText(totalPaid));
+drawMetricCard(margin+(contentW-8)/3+4,'Friend share',amountText(totalShare));
+drawMetricCard(margin+2*((contentW-8)/3+4),'Repayment sent',amountText(repaidOut));
+
+doc.setFont('helvetica','normal');
+doc.setFontSize(7.5);
+setText(colors.muted);
+doc.text('Repayment received: '+amountText(repaidIn),margin,88);
+
+const settlementY=94;
+const settlementColor=balance<-.005?colors.paleRed:colors.paleGreen;
+setFill(settlementColor);
+doc.roundedRect(margin,settlementY,contentW,24,3,3,'F');
+doc.setFont('helvetica','bold');
+doc.setFontSize(7.5);
+setText(colors.muted);
+doc.text('FINAL SETTLEMENT',margin+4,settlementY+7);
+
+let settlementLabel='All settled up';
+let settlementValue='INR 0.00';
+if(balance>.005){
+  settlementLabel=friendName+' will receive';
+  settlementValue=amountText(balance);
+}else if(balance<-.005){
+  settlementLabel=friendName+' needs to pay';
+  settlementValue=amountText(balance);
+}
+doc.setFont('helvetica','bold');
+doc.setFontSize(12);
+setText(balance<-.005?colors.red:colors.forest2);
+doc.text(settlementLabel,margin+4,settlementY+17);
+doc.setFontSize(13);
+doc.text(settlementValue,pageW-margin-4,settlementY+16.5,{align:'right'});
+
+y=128;
+drawSectionTitle('Expense details','Paid is the full amount paid by this person. Share is this person’s allocated portion. All values in INR.');
+const expenseWidths=[24,48,25,31,25,25];
+drawTableHeader(['DATE','DESCRIPTION','CATEGORY','PAID BY','PAID','SHARE'],expenseWidths);
+if(expenses.length===0){
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  setText(colors.muted);
+  doc.text('No expense entries for this person.',margin+2,y+7);
+  y+=13;
+}else{
+  expenses.forEach((e,index)=>{
+    const values=[
+      dateText(e.date),
+      e.description,
+      e.category,
+      e.paidBy,
+      e.paid>0?Number(e.paid).toFixed(2):'-',
+      Number(e.share).toFixed(2)
+    ];
+    let result=drawTableRow(values,expenseWidths,index,[4,5]);
+    if(result.pageBreak){
+      drawTableHeader(['DATE','DESCRIPTION','CATEGORY','PAID BY','PAID','SHARE'],expenseWidths);
+      result=drawTableRow(values,expenseWidths,index,[4,5]);
+    }
+  });
+}
+
+y+=9;
+drawSectionTitle('Repayments','Recorded transfers involving '+friendName+'.');
+const repaymentWidths=[25,58,59,36];
+drawTableHeader(['DATE','TRANSFER','NOTE','AMOUNT'],repaymentWidths);
+if(repayments.length===0){
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  setText(colors.muted);
+  doc.text('No repayments recorded for this person.',margin+2,y+7);
+  y+=13;
+}else{
+  repayments.forEach((r,index)=>{
+    const transfer=person(r.from)+' to '+person(r.to);
+    const values=[dateText(r.date),transfer,r.note||'Repayment',amountText(r.amount)];
+    let result=drawTableRow(values,repaymentWidths,index,[3]);
+    if(result.pageBreak){
+      drawTableHeader(['DATE','TRANSFER','NOTE','AMOUNT'],repaymentWidths);
+      result=drawTableRow(values,repaymentWidths,index,[3]);
+    }
+  });
+}
+
+if(y+31>bottomLimit){
+  doc.addPage();
+  drawContinuationHeader();
+}
+y+=8;
+setFill(colors.forest);
+doc.roundedRect(margin,y,contentW,22,3,3,'F');
+doc.setFont('helvetica','bold');
+doc.setFontSize(8);
+setText([218,233,221]);
+doc.text('SETTLEMENT SUMMARY',margin+4,y+7);
+doc.setFontSize(10.5);
+setText(colors.white);
+doc.text(settlementLabel+'  ·  '+settlementValue,margin+4,y+15);
+doc.setFont('helvetica','normal');
+doc.setFontSize(7);
+setText([220,235,223]);
+doc.text('Generated by Darjeeling Trip Splitter',pageW-margin-4,y+15,{align:'right'});
+
+const pageCount=doc.getNumberOfPages();
+for(let page=1;page<=pageCount;page++){
+  doc.setPage(page);
+  setDraw(colors.line);
+  doc.setLineWidth(.25);
+  doc.line(margin,pageH-11,pageW-margin,pageH-11);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7);
+  setText(colors.muted);
+  doc.text('DARJEELING TRIP SPLITTER  ·  PERSONAL EXPENSE STATEMENT',margin,pageH-6);
+  doc.text('Page '+page+' of '+pageCount,pageW-margin,pageH-6,{align:'right'});
+}
+
+return {
+  doc,
+  name:'Darjeeling-Statement-'+friendName.replace(/[^a-z0-9]+/gi,'-')+'.pdf'
+}
+}
 document.getElementById('generateBill').onclick=()=>{let p=makePdf();if(p)p.doc.save(p.name)};
 document.getElementById('downloadBill').onclick=()=>{let p=makePdf();if(p)p.doc.save(p.name)};
 document.getElementById('shareBill').onclick=async()=>{let p=makePdf();if(!p)return;let blob=p.doc.output('blob'),file=new File([blob],p.name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Darjeeling trip bill',text:`Expense statement for ${person(currentFriend)}`});return}catch(err){if(err.name==='AbortError')return}}p.doc.save(p.name);window.open('https://wa.me/','_blank')};
