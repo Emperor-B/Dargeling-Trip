@@ -46,7 +46,7 @@ body.auth-locked header.top,body.auth-locked main,body.auth-locked footer{displa
       <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
       <button type="submit" class="login-submit" id="loginSubmit">Log in</button>
     </form>
-    <p class="login-footnote">Personal-use lock · Trip data stays in this browser.</p>
+    <p class="login-footnote">Simple personal-use lock only · Not secure authentication.</p>
   </div>
 </section>
 <header class="top"><div class="wrap"><div><div class="brand">🏔️ Darjeeling Trip Splitter</div><div class="sub">Shared expenses, sorted simply · Main user: Rahul</div></div><div class="actions"><button id="backupTop" class="small">⬇ Backup</button><button id="logoutBtn" class="small">Log out</button></div></div></header>
@@ -183,18 +183,14 @@ document.getElementById('shareBill').onclick=async()=>{let p=makePdf();if(!p)ret
 function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='darjeeling-trip-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('backupBtn').onclick=backup;document.getElementById('backupTop').onclick=backup;
 document.getElementById('restoreBtn').onclick=()=>{let file=document.getElementById('restoreFile').files[0];if(!file)return alert('Choose a JSON backup file first.');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.friends)||!Array.isArray(d.expenses)||!Array.isArray(d.repayments))throw Error();if(!confirm('Replace all current trip data with this backup?'))return;data=d;if(!data.friends.some(f=>f.id==='rahul'))data.friends.unshift({id:'rahul',name:'Rahul'});currentFriend=null;save();showPage('dashboard');alert('Backup restored.')}catch(e){alert('This file is not a valid trip backup.')}};r.readAsText(file)};
-document.getElementById('expDate').value=today();document.getElementById('repayDate').value=today();resetExpense();render();
+
 
 // Personal-use login gate. The credential is checked as a SHA-256 hash,
 // so the password itself is not embedded as readable text in this file.
-const LOGIN_HASH='9232c15ee4689dbccdff12e8e665b98a0ad91b77351da80fd2e76ee21ef00a69';
+// Personal-use gate only. A static site cannot provide secure authentication.
 const LOGIN_STORAGE_KEY='darjeelingTripLoginUser';
 const LOGIN_USER_ID='8621904055';
-async function sha256Hex(value){
-  const bytes=new TextEncoder().encode(value);
-  const digest=await crypto.subtle.digest('SHA-256',bytes);
-  return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
+const LOGIN_PASSWORD_B64='QWJjZDEyMzQ1Ng==';
 const loginForm=document.getElementById('loginForm');
 const loginError=document.getElementById('loginError');
 const loginPassword=document.getElementById('loginPassword');
@@ -211,25 +207,22 @@ document.getElementById('togglePassword').onclick=()=>{
 loginForm.onsubmit=async event=>{
   event.preventDefault();
   const userId=document.getElementById('loginUserId').value.trim();
-  const password=loginPassword.value;
+  const password=loginPassword.value.trim();
   loginError.textContent='';
   loginSubmit.disabled=true;
   loginSubmit.textContent='Checking…';
   try{
-    if(!crypto?.subtle)throw new Error('Secure login requires opening the website over HTTPS.');
-    const suppliedHash=await sha256Hex(userId+':'+password);
-    if(userId!==LOGIN_USER_ID||suppliedHash!==LOGIN_HASH){
-      loginError.textContent='Incorrect user ID or password. Please try again.';
+    const encodedPassword=btoa(password);
+    if(userId!==LOGIN_USER_ID||encodedPassword!==LOGIN_PASSWORD_B64){
+      loginError.textContent='Incorrect user ID or password. Please check both fields.';
       loginPassword.value='';
       loginPassword.focus();
       return;
     }
-    localStorage.setItem(LOGIN_STORAGE_KEY,LOGIN_USER_ID);
+    try{localStorage.setItem(LOGIN_STORAGE_KEY,LOGIN_USER_ID)}catch(storageError){}
     document.body.classList.remove('auth-locked');
     loginForm.reset();
     document.getElementById('loginUserId').value=LOGIN_USER_ID;
-  }catch(error){
-    loginError.textContent=error.message||'Unable to log in. Please try again.';
   }finally{
     loginSubmit.disabled=false;
     loginSubmit.textContent='Log in';
@@ -244,5 +237,7 @@ document.getElementById('logoutBtn').onclick=()=>{
   document.body.classList.add('auth-locked');
   window.scrollTo({top:0,behavior:'instant'});
 };
+
+document.getElementById('expDate').value=today();document.getElementById('repayDate').value=today();resetExpense();render();
 </script>
 </body></html>
