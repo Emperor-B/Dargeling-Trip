@@ -27,7 +27,9 @@ Add this exact URL to **Redirect URLs**:
 
 Save the changes. This allows Supabase email-confirmation and password-reset links to return to the GitHub Pages website.
 
-## 3. Create your cloud account
+## 3. Create your cloud account on the PC first
+
+Use the PC browser that already contains your friends, expenses and repayments.
 
 1. Open https://emperor-b.github.io/Dargeling-Trip/
 2. Choose **Create account**.
@@ -36,11 +38,11 @@ Save the changes. This allows Supabase email-confirmation and password-reset lin
 5. Open the confirmation email and click the confirmation link.
 6. Return to the site and log in with the same email and cloud password.
 
-If you already created an account, use **Log in** instead.
+If you already created an account on mobile, use **Log in** on the PC instead.
 
 ## 4. Migrate the existing PC trip data
 
-Do this on the PC browser that already contains your friends, expenses and repayments:
+Stay on the PC browser that already contains your friends, expenses and repayments:
 
 1. Sign in to the cloud account.
 2. The app should detect the locally saved trip records and show **Move your existing PC data to the cloud**.
