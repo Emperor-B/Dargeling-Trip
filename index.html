@@ -258,35 +258,97 @@ footer{padding:32px 10px 24px;color:#8a968f}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+.cloud-status{display:inline-block;margin-left:6px;padding:3px 8px;border:1px solid #ffffff40;border-radius:99px;font-size:10px;font-weight:800;color:#e6f4e9;vertical-align:1px}
+.cloud-status[data-state="saving"]{color:#ffe2a8;border-color:#ffe2a855}
+.cloud-status[data-state="error"]{color:#ffd1cb;border-color:#ffd1cb66}
+.cloud-status[data-state="synced"]{color:#c5f0d1;border-color:#c5f0d166}
+.cloud-auth-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.cloud-auth-actions .login-reset{margin:0}
+.cloud-setup{background:#fff;border:1px solid #dce8de;border-radius:22px;padding:26px;margin:14px 0 22px;box-shadow:0 14px 36px rgba(24,57,43,.07)}
+body.cloud-needs-setup .tabs,body.cloud-needs-setup .page{display:none!important}
+.cloud-setup-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:#e8f3e9;font-size:27px;margin-bottom:15px}
+.cloud-setup h2{margin:5px 0 8px}
+.cloud-setup>p{max-width:720px;line-height:1.65}
+.cloud-choice{border:1px solid #e1eae2;border-radius:16px;padding:17px;margin:13px 0;background:#fbfdfb}
+.cloud-choice h3{margin:0 0 6px}
+.cloud-choice p{font-size:13px;line-height:1.55;margin:0 0 12px}
+.cloud-choice input[type=file]{display:block;width:100%;max-width:470px;padding:10px;border:1px dashed #cdddcf;border-radius:11px;background:#f7faf7;margin:10px 0}
+.cloud-choice .actions{margin-top:10px}
+#cloudSetupError:not(:empty){margin-top:12px}
+@media(max-width:560px){
+  .cloud-status{display:inline-block;margin:4px 0 0}
+  .cloud-setup{padding:18px;border-radius:18px}
+  .cloud-auth-actions{align-items:flex-start;flex-direction:column}
+  .cloud-choice{padding:14px}
+}
+
 </style>
 </head>
 <body class="auth-locked">
 <section class="login-screen" id="loginScreen" aria-labelledby="loginTitle">
   <div class="login-card">
     <div class="login-mark">🏔️</div>
-    <div class="eyebrow">Personal trip space</div>
+    <div class="eyebrow">YOUR PERSONAL TRIP SPACE</div>
     <h1 id="loginTitle">Welcome back, Rahul</h1>
-    <p class="login-copy">Sign in to open your Darjeeling Trip Splitter.</p>
-    <form id="loginForm" autocomplete="on">
+    <p class="login-copy">Sign in to see the same trip data on your PC and mobile.</p>
+    <form id="cloudAuthForm" autocomplete="on">
       <div class="field">
-        <label for="loginUserId">User ID</label>
-        <input id="loginUserId" name="username" type="text" inputmode="numeric" autocomplete="username" value="8621904055" required>
+        <label for="cloudEmail">Email address</label>
+        <input id="cloudEmail" name="email" type="email" autocomplete="email" value="rahul746726@gmail.com" required>
       </div>
       <div class="field">
-        <label for="loginPassword">Password</label>
+        <label for="cloudPassword">Password</label>
         <div class="password-wrap">
-          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">Show</button>
+          <input id="cloudPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your cloud account password" minlength="8" required>
+          <button type="button" class="password-toggle" id="toggleCloudPassword" aria-label="Show password">Show</button>
         </div>
       </div>
-      <p id="loginError" class="login-error" role="alert" aria-live="polite"></p>
-      <button type="submit" class="login-submit" id="loginSubmit">Log in</button>
+      <div class="field hidden" id="confirmCloudPasswordWrap">
+        <label for="confirmCloudPassword">Confirm password</label>
+        <input id="confirmCloudPassword" type="password" autocomplete="new-password" placeholder="Enter the password again" minlength="8">
+      </div>
+      <p id="cloudAuthMessage" class="login-error" role="alert" aria-live="polite"></p>
+      <button type="submit" class="login-submit" id="cloudAuthSubmit">Log in</button>
+      <div class="cloud-auth-actions">
+        <button type="button" class="secondary small" id="toggleCloudAuthMode">Create account</button>
+        <button type="button" class="login-reset" id="forgotCloudPassword">Forgot password?</button>
+      </div>
     </form>
-    <p class="login-footnote">Browser-local lock only · Not a cloud account.</p>
+    <p class="login-footnote">Account ID: 8621904055 · Cloud sync across your devices</p>
   </div>
 </section>
-<header class="top"><div class="wrap"><div><div class="brand">🏔️ Darjeeling Trip Splitter</div><div class="sub">Shared expenses, sorted simply · Main user: Rahul <span class="build-tag">Repayment controls · 24 Dec 2026</span></div></div><div class="actions"><button id="backupTop" class="small">⬇ Backup</button><button id="logoutBtn" class="small">Log out</button></div></div></header>
+<header class="top"><div class="wrap"><div><div class="brand">🏔️ Darjeeling Trip Splitter</div><div class="sub">Shared expenses, sorted simply · Main user: Rahul <span class="build-tag">Cloud sync enabled</span> <span id="cloudStatus" class="cloud-status">Not signed in</span></div></div><div class="actions"><button id="backupTop" class="small">⬇ Backup</button><button id="logoutBtn" class="small">Log out</button></div></div></header>
 <main class="wrap">
+<section id="cloudSetupPanel" class="cloud-setup hidden">
+  <div class="cloud-setup-icon">☁️</div>
+  <div class="eyebrow">FIRST-TIME CLOUD SETUP</div>
+  <h2 id="cloudSetupTitle">Prepare your trip data</h2>
+  <p id="cloudSetupMessage" class="muted">Your cloud account is ready. We’ll safely move your existing trip records into it.</p>
+  <div id="cloudLocalChoice" class="cloud-choice">
+    <h3>Use the data saved on this device</h3>
+    <p class="muted">Choose this on the PC that already has your friends, expenses and repayments.</p>
+    <button type="button" id="uploadLocalToCloud">Upload this device's saved trip data</button>
+  </div>
+  <div id="cloudImportChoice" class="cloud-choice">
+    <h3>Or import your PC backup</h3>
+    <p class="muted">Choose the JSON backup you downloaded from the PC.</p>
+    <input type="file" id="cloudBackupFile" accept=".json,application/json">
+    <button type="button" class="secondary" id="importBackupToCloud">Import backup and sync</button>
+  </div>
+  <div id="cloudConflictChoice" class="cloud-choice hidden">
+    <h3>Two different copies were found</h3>
+    <p class="muted">Nothing has been overwritten. Choose which copy should become the shared cloud version.</p>
+    <div class="actions">
+      <button type="button" id="useCloudCopy" class="secondary">Use cloud copy</button>
+      <button type="button" id="uploadDeviceCopy">Use this device's copy</button>
+    </div>
+    <p class="muted">Download a JSON backup before choosing if you want to keep both copies.</p>
+  </div>
+  <button type="button" id="downloadLocalBeforeSync" class="login-reset hidden">Download this device's data backup first</button>
+  <p id="cloudSetupError" class="login-error" role="alert" aria-live="polite"></p>
+</section>
+
 <section class="trip-banner" aria-label="Darjeeling trip">
   <div class="trip-banner-copy">
     <span class="trip-kicker">DARJEELING · THE HIMALAYAN GETAWAY</span>
@@ -355,184 +417,15 @@ footer{padding:32px 10px 24px;color:#8a968f}
 <section id="backup" class="page"><div class="card"><h2>Backup your trip data</h2><p class="muted">Download a JSON copy of your friends, expenses and repayments. Keep it somewhere safe.</p><button id="backupBtn">Download backup JSON</button></div><div class="card"><h2>Restore from backup</h2><p class="muted">Restoring replaces the current data on this browser.</p><div class="field"><input type="file" id="restoreFile" accept=".json,application/json"></div><button id="restoreBtn" class="secondary">Restore selected backup</button></div><div class="notice">Your data stays in this browser's localStorage. Clearing browser data or changing devices can remove it, so make regular backups.</div></section>
 <section id="friendDetail" class="page"><div class="row" style="margin:8px 0 14px"><button class="secondary small" id="backFriends">← Friends</button><button class="small" id="generateBill">Generate Bill PDF</button></div><div class="card"><div class="row"><div><div class="eyebrow">Friend statement</div><h2 id="detailName">Friend</h2></div><div class="stat" id="detailNet">₹0</div></div><div class="muted" id="detailMeaning"></div></div><div class="card"><h2>Itemised transactions</h2><div id="detailTransactions"></div></div><div class="card"><h2>Repayments</h2><div id="detailRepayments"></div></div><div class="actions"><button id="shareBill">Share PDF on WhatsApp</button><button class="secondary" id="downloadBill">Download PDF</button></div><p class="muted" style="font-size:12px">On supported phones, Share opens the system share sheet. If file sharing is unavailable, the PDF is downloaded and WhatsApp Web can be opened.</p></section>
 </main><footer>Made for Rahul's Darjeeling trip · Data saved on this device</footer>
-<script>
-(function(){
-  'use strict';
-  const ACCOUNT_ID = '8621904055';
-  const CREDENTIAL_KEY = 'darjeelingTripLocalCredentialV3';
-  const SESSION_KEY = 'darjeelingTripLocalSessionV3';
-  const ITERATIONS = 150000;
-  const form = document.getElementById('loginForm');
-  const idInput = document.getElementById('loginUserId');
-  const passwordInput = document.getElementById('loginPassword');
-  const submitButton = document.getElementById('loginSubmit');
-  const errorMessage = document.getElementById('loginError');
-  const toggleButton = document.getElementById('togglePassword');
-  const logoutButton = document.getElementById('logoutBtn');
-  const title = document.getElementById('loginTitle');
-  const intro = document.querySelector('.login-copy');
-  const footnote = document.querySelector('.login-footnote');
 
-  if (!form || !idInput || !passwordInput || !submitButton || !errorMessage || !toggleButton || !logoutButton) {
-    console.error('Login setup: a required page element is missing.');
-    return;
-  }
-
-  idInput.value = ACCOUNT_ID;
-  idInput.readOnly = true;
-
-  const confirmWrap = document.createElement('div');
-  confirmWrap.className = 'field';
-  confirmWrap.innerHTML = '<label for="loginPasswordConfirm">Confirm password</label><input id="loginPasswordConfirm" type="password" autocomplete="new-password" placeholder="Enter the password again">';
-  form.insertBefore(confirmWrap, errorMessage);
-  const confirmInput = document.getElementById('loginPasswordConfirm');
-  const resetButton = document.createElement('button');
-  resetButton.type = 'button';
-  resetButton.className = 'login-reset';
-  resetButton.textContent = 'Reset password on this browser';
-  form.appendChild(resetButton);
-
-  function toBase64(bytes) {
-    let binary = '';
-    bytes.forEach(byte => binary += String.fromCharCode(byte));
-    return btoa(binary);
-  }
-  function fromBase64(value) {
-    const binary = atob(value);
-    return Uint8Array.from(binary, char => char.charCodeAt(0));
-  }
-  async function makeHash(password, salt, rounds) {
-    if (!window.crypto || !window.crypto.subtle) {
-      throw new Error('Please open the HTTPS website in an updated browser to set up login.');
-    }
-    const key = await window.crypto.subtle.importKey(
-      'raw',
-      new TextEncoder().encode(password),
-      'PBKDF2',
-      false,
-      ['deriveBits']
-    );
-    const bits = await window.crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' },
-      key,
-      256
-    );
-    return toBase64(new Uint8Array(bits));
-  }
-  function readCredential() {
-    try {
-      const raw = localStorage.getItem(CREDENTIAL_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (error) {
-      return null;
-    }
-  }
-  function setMode(setup) {
-    confirmWrap.classList.toggle('hidden', !setup);
-    confirmInput.required = setup;
-    passwordInput.autocomplete = setup ? 'new-password' : 'current-password';
-    passwordInput.placeholder = setup ? 'Create a password for this browser' : 'Enter your password';
-    title.textContent = setup ? 'Set up your local login' : 'Welcome back, Rahul';
-    intro.textContent = setup
-      ? 'Create a password for this browser. Your trip data stays on this device.'
-      : 'Sign in to open your Darjeeling Trip Splitter.';
-    submitButton.textContent = setup ? 'Set password & log in' : 'Log in';
-    resetButton.classList.toggle('hidden', setup);
-    footnote.textContent = 'Browser-local lock only · Not a cloud account or secure website authentication.';
-  }
-
-  let credential = readCredential();
-  let isSetup = !credential || !credential.salt || !credential.hash;
-  setMode(isSetup);
-
-  try {
-    if (localStorage.getItem(SESSION_KEY) === ACCOUNT_ID) {
-      document.body.classList.remove('auth-locked');
-    }
-  } catch (error) {}
-
-  toggleButton.addEventListener('click', function(){
-    const show = passwordInput.type === 'password';
-    passwordInput.type = show ? 'text' : 'password';
-    confirmInput.type = show ? 'text' : 'password';
-    toggleButton.textContent = show ? 'Hide' : 'Show';
-    toggleButton.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
-
-  resetButton.addEventListener('click', function(){
-    if (!window.confirm('Reset this browser login? Your trip expenses and friend records will not be deleted.')) return;
-    try {
-      localStorage.removeItem(CREDENTIAL_KEY);
-      localStorage.removeItem(SESSION_KEY);
-    } catch (error) {}
-    credential = null;
-    isSetup = true;
-    setMode(true);
-    form.reset();
-    idInput.value = ACCOUNT_ID;
-    errorMessage.textContent = '';
-    document.body.classList.add('auth-locked');
-  });
-
-  form.addEventListener('submit', async function(event){
-    event.preventDefault();
-    errorMessage.textContent = '';
-    submitButton.disabled = true;
-    submitButton.textContent = isSetup ? 'Saving…' : 'Checking…';
-    const password = passwordInput.value;
-    try {
-      if (idInput.value.trim() !== ACCOUNT_ID) throw new Error('User ID does not match.');
-      if (password.length < 6) throw new Error('Use a password with at least 6 characters.');
-
-      if (isSetup) {
-        if (password !== confirmInput.value) throw new Error('The two passwords do not match.');
-        const salt = window.crypto.getRandomValues(new Uint8Array(16));
-        const hash = await makeHash(password, salt, ITERATIONS);
-        credential = { version: 1, salt: toBase64(salt), hash, iterations: ITERATIONS };
-        localStorage.setItem(CREDENTIAL_KEY, JSON.stringify(credential));
-        isSetup = false;
-        setMode(false);
-      } else {
-        const salt = fromBase64(credential.salt);
-        const rounds = Number(credential.iterations) || ITERATIONS;
-        const hash = await makeHash(password, salt, rounds);
-        if (hash !== credential.hash) throw new Error('Password does not match. Try again.');
-      }
-
-      try { localStorage.setItem(SESSION_KEY, ACCOUNT_ID); } catch (error) {}
-      document.body.classList.remove('auth-locked');
-      form.reset();
-      idInput.value = ACCOUNT_ID;
-      errorMessage.textContent = '';
-    } catch (error) {
-      errorMessage.textContent = error.message || 'Unable to complete login. Please try again.';
-      passwordInput.value = '';
-      confirmInput.value = '';
-      passwordInput.focus();
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = isSetup ? 'Set password & log in' : 'Log in';
-    }
-  });
-
-  logoutButton.addEventListener('click', function(){
-    if (!window.confirm('Log out? Your saved trip data will remain in this browser.')) return;
-    try { localStorage.removeItem(SESSION_KEY); } catch (error) {}
-    form.reset();
-    idInput.value = ACCOUNT_ID;
-    errorMessage.textContent = '';
-    document.body.classList.add('auth-locked');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  });
-})();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const KEY='darjeelingTripSplitter_v1', CATS=['Food','Hotel','Travel','Snacks','Udhari/Loan','Other'];
 let data=loadData(), currentFriend=null, pendingPdf=null;
 function fresh(){return {tripName:'Darjeeling Trip',friends:[{id:'rahul',name:'Rahul'}],expenses:[],repayments:[]}}
 function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.friends)&&Array.isArray(d.expenses)&&Array.isArray(d.repayments)){if(!d.friends.some(f=>f.id==='rahul'))d.friends.unshift({id:'rahul',name:'Rahul'});return d}}catch(e){}return fresh()}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();if(window.tripCloudSync)window.tripCloudSync.scheduleSave(data)}
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -935,4 +828,428 @@ document.getElementById('restoreBtn').onclick=()=>{let file=document.getElementB
 
 document.getElementById('expDate').value=today();document.getElementById('repayDate').value=today();resetExpense();render();
 </script>
+
+<script>
+(function(){
+  'use strict';
+  const SUPABASE_URL = 'https://jmbyuukcfnusljqujdwi.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_O2CnHyD3x38sP-U8Ju18Ag_Vpu9X9sW';
+  const TABLE = 'trip_data';
+  const ACCOUNT_ID = '8621904055';
+  const DEFAULT_EMAIL = 'rahul746726@gmail.com';
+
+  const authForm = document.getElementById('cloudAuthForm');
+  const emailInput = document.getElementById('cloudEmail');
+  const passwordInput = document.getElementById('cloudPassword');
+  const confirmInput = document.getElementById('confirmCloudPassword');
+  const confirmWrap = document.getElementById('confirmCloudPasswordWrap');
+  const authSubmit = document.getElementById('cloudAuthSubmit');
+  const authMessage = document.getElementById('cloudAuthMessage');
+  const modeButton = document.getElementById('toggleCloudAuthMode');
+  const forgotButton = document.getElementById('forgotCloudPassword');
+  const statusBadge = document.getElementById('cloudStatus');
+  const setupPanel = document.getElementById('cloudSetupPanel');
+  const setupTitle = document.getElementById('cloudSetupTitle');
+  const setupMessage = document.getElementById('cloudSetupMessage');
+  const setupError = document.getElementById('cloudSetupError');
+  const localChoice = document.getElementById('cloudLocalChoice');
+  const importChoice = document.getElementById('cloudImportChoice');
+  const conflictChoice = document.getElementById('cloudConflictChoice');
+  const backupFile = document.getElementById('cloudBackupFile');
+  const downloadLocalButton = document.getElementById('downloadLocalBeforeSync');
+
+  let supabaseClient = null;
+  let authMode = 'login';
+  let activeUser = null;
+  let cloudReady = false;
+  let bootUserId = null;
+  let bootPromise = null;
+  let realtimeChannel = null;
+  let saveTimer = null;
+  let saving = false;
+  let pendingSnapshot = null;
+  let lastRemoteUpdatedAt = null;
+  let migrationRemoteSnapshot = null;
+  let migrationLocalSnapshot = null;
+  let ignoreRealtimeUntil = 0;
+
+  function setStatus(message,state){
+    statusBadge.textContent = message;
+    statusBadge.dataset.state = state || 'idle';
+  }
+  function showAuthMessage(message,isError){
+    authMessage.textContent = message || '';
+    authMessage.style.color = isError ? '#b44848' : '#276b51';
+  }
+  function setAuthMode(mode){
+    authMode = mode;
+    const signup = mode === 'signup';
+    confirmWrap.classList.toggle('hidden',!signup);
+    confirmInput.required = signup;
+    passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+    authSubmit.textContent = signup ? 'Create cloud account' : 'Log in';
+    modeButton.textContent = signup ? 'I already have an account' : 'Create account';
+    forgotButton.classList.toggle('hidden',signup);
+    showAuthMessage('',false);
+  }
+  function validateTripData(candidate){
+    if(!candidate || !Array.isArray(candidate.friends) || !Array.isArray(candidate.expenses) || !Array.isArray(candidate.repayments)){
+      throw new Error('This data is not a valid Darjeeling Trip backup.');
+    }
+    const clean={
+      tripName:typeof candidate.tripName==='string'&&candidate.tripName.trim()?candidate.tripName:'Darjeeling Trip',
+      friends:candidate.friends.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'),
+      expenses:candidate.expenses.filter(e=>e&&typeof e==='object'),
+      repayments:candidate.repayments.filter(r=>r&&typeof r==='object')
+    };
+    if(!clean.friends.some(f=>f.id==='rahul'))clean.friends.unshift({id:'rahul',name:'Rahul'});
+    return clean;
+  }
+  function hasTripRecords(candidate){
+    return !!candidate && (
+      (candidate.friends||[]).some(f=>f.id!=='rahul') ||
+      (candidate.expenses||[]).length>0 ||
+      (candidate.repayments||[]).length>0
+    );
+  }
+  function sameData(a,b){
+    try{return JSON.stringify(a)===JSON.stringify(b)}catch(e){return false}
+  }
+  function setLocalData(snapshot){
+    data=validateTripData(snapshot);
+    localStorage.setItem(KEY,JSON.stringify(data));
+    render();
+  }
+  function setSetupPanel(title,message,mode){
+    cloudReady=false;
+    document.body.classList.add('cloud-needs-setup');
+    setupPanel.classList.remove('hidden');
+    setupTitle.textContent=title;
+    setupMessage.textContent=message;
+    setupError.textContent='';
+    localChoice.classList.toggle('hidden',!(mode==='local'||mode==='conflict'));
+    importChoice.classList.toggle('hidden',!(mode==='import'||mode==='local'||mode==='conflict'));
+    conflictChoice.classList.toggle('hidden',mode!=='conflict');
+    downloadLocalButton.classList.toggle('hidden',!hasTripRecords(migrationLocalSnapshot));
+    setStatus('Action needed','error');
+  }
+  function hideSetupPanel(){
+    setupPanel.classList.add('hidden');
+    document.body.classList.remove('cloud-needs-setup');
+  }
+  function activateCloud(snapshot,updatedAt){
+    setLocalData(snapshot);
+    cloudReady=true;
+    lastRemoteUpdatedAt=updatedAt||new Date().toISOString();
+    hideSetupPanel();
+    setStatus('Cloud synced','synced');
+    subscribeToTripChanges();
+  }
+  async function fetchCloudRow(){
+    const {data:row,error}=await supabaseClient
+      .from(TABLE)
+      .select('user_id,payload,updated_at')
+      .eq('user_id',activeUser.id)
+      .maybeSingle();
+    if(error)throw error;
+    return row;
+  }
+  async function upsertCloudSnapshot(snapshot){
+    const safeSnapshot=validateTripData(snapshot);
+    const now=new Date().toISOString();
+    setStatus('Saving to cloud…','saving');
+    const {data:row,error}=await supabaseClient
+      .from(TABLE)
+      .upsert({user_id:activeUser.id,payload:safeSnapshot,updated_at:now},{onConflict:'user_id'})
+      .select('updated_at')
+      .single();
+    if(error)throw error;
+    lastRemoteUpdatedAt=row.updated_at||now;
+    return row;
+  }
+  function showMigration(remote,local){
+    migrationRemoteSnapshot=remote;
+    migrationLocalSnapshot=local;
+    const remoteHas=hasTripRecords(remote);
+    const localHas=hasTripRecords(local);
+    if(remote && localHas && (!remoteHas || !sameData(remote,local))){
+      setSetupPanel(
+        'Choose which trip copy to keep',
+        'This device and your cloud account contain different trip data. Nothing has been overwritten. Download a backup if you want to keep both copies, then choose the version to use everywhere.',
+        'conflict'
+      );
+      return;
+    }
+    if(remote){
+      activateCloud(remote,lastRemoteUpdatedAt);
+      return;
+    }
+    if(localHas){
+      setSetupPanel(
+        'Move your existing PC data to the cloud',
+        'We found friends, expenses or repayments saved on this device. Upload this copy first so your mobile and PC can share it.',
+        'local'
+      );
+    }else{
+      setSetupPanel(
+        'Your cloud trip is not set up yet',
+        'No shared trip data exists yet. To bring your existing PC records here, sign in on the PC that contains them and upload its saved data, or import the JSON backup you downloaded from that PC.',
+        'import'
+      );
+      localChoice.classList.add('hidden');
+    }
+  }
+  async function startAuthenticatedSession(user){
+    if(!user)return;
+    if(cloudReady && activeUser && activeUser.id===user.id)return;
+    if(bootPromise && bootUserId===user.id)return bootPromise;
+    bootUserId=user.id;
+    bootPromise=(async()=>{
+      activeUser=user;
+      cloudReady=false;
+      setStatus('Connecting…','saving');
+      try{
+        const row=await fetchCloudRow();
+        const localSnapshot=validateTripData(data);
+        if(row){
+          lastRemoteUpdatedAt=row.updated_at;
+          const remoteSnapshot=validateTripData(row.payload);
+          showMigration(remoteSnapshot,localSnapshot);
+        }else{
+          showMigration(null,localSnapshot);
+        }
+        document.body.classList.remove('auth-locked');
+      }catch(error){
+        document.body.classList.remove('auth-locked');
+        setSetupPanel(
+          'Could not load your cloud trip',
+          'Your data has not been changed. Check the database setup and try again.',
+          'import'
+        );
+        setupError.textContent=error.message||'Cloud connection failed.';
+      }
+    })().finally(()=>{bootPromise=null;bootUserId=null});
+    return bootPromise;
+  }
+  function subscribeToTripChanges(){
+    if(!activeUser)return;
+    if(realtimeChannel){
+      supabaseClient.removeChannel(realtimeChannel);
+      realtimeChannel=null;
+    }
+    realtimeChannel=supabaseClient
+      .channel('trip-data-'+activeUser.id)
+      .on('postgres_changes',{
+        event:'UPDATE',
+        schema:'public',
+        table:TABLE,
+        filter:'user_id=eq.'+activeUser.id
+      },payload=>{
+        if(!cloudReady || Date.now()<ignoreRealtimeUntil || !payload.new || !payload.new.payload)return;
+        const updatedAt=payload.new.updated_at;
+        if(lastRemoteUpdatedAt && updatedAt && Date.parse(updatedAt)<=Date.parse(lastRemoteUpdatedAt))return;
+        if(saveTimer || saving)return;
+        try{
+          const remote=validateTripData(payload.new.payload);
+          if(!sameData(remote,data)){
+            setLocalData(remote);
+            setStatus('Updated from another device','synced');
+          }
+          lastRemoteUpdatedAt=updatedAt||new Date().toISOString();
+        }catch(error){
+          setStatus('Sync needs attention','error');
+        }
+      })
+      .subscribe(status=>{
+        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+          setStatus('Live updates unavailable','error');
+        }
+      });
+  }
+  async function saveSnapshot(snapshot){
+    if(!activeUser || !cloudReady)return;
+    if(saving){
+      pendingSnapshot=JSON.parse(JSON.stringify(snapshot));
+      return;
+    }
+    saving=true;
+    try{
+      await upsertCloudSnapshot(snapshot);
+      setStatus('All changes saved','synced');
+    }catch(error){
+      setStatus('Cloud save failed','error');
+      console.error('Cloud save failed:',error);
+    }finally{
+      saving=false;
+      if(pendingSnapshot){
+        const next=pendingSnapshot;
+        pendingSnapshot=null;
+        saveSnapshot(next);
+      }
+    }
+  }
+  function scheduleSave(snapshot){
+    if(!cloudReady || !activeUser)return;
+    pendingSnapshot=JSON.parse(JSON.stringify(snapshot));
+    setStatus('Changes pending…','saving');
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{
+      saveTimer=null;
+      const next=pendingSnapshot||data;
+      pendingSnapshot=null;
+      saveSnapshot(next);
+    },650);
+  }
+  async function uploadChosenSnapshot(snapshot){
+    try{
+      setupError.textContent='';
+      await upsertCloudSnapshot(snapshot);
+      activateCloud(snapshot,lastRemoteUpdatedAt);
+      setStatus('Cloud synced','synced');
+    }catch(error){
+      setupError.textContent=error.message||'Could not upload data. Check that the SQL setup has been completed.';
+      setStatus('Upload failed','error');
+    }
+  }
+
+  document.getElementById('uploadLocalToCloud').addEventListener('click',()=>{
+    if(!hasTripRecords(data))return setupError.textContent='No saved trip records were found on this device.';
+    if(!window.confirm('Upload the trip data saved on this device to your cloud account? This will become the shared copy for your PC and mobile.'))return;
+    uploadChosenSnapshot(data);
+  });
+  document.getElementById('uploadDeviceCopy').addEventListener('click',()=>{
+    if(!migrationLocalSnapshot)return;
+    if(!window.confirm('Replace the cloud trip with the data saved on this device? Download a backup first if you need both copies.'))return;
+    uploadChosenSnapshot(migrationLocalSnapshot);
+  });
+  document.getElementById('useCloudCopy').addEventListener('click',()=>{
+    if(!migrationRemoteSnapshot)return;
+    if(!window.confirm('Use the cloud copy on this device? The current local copy will be replaced. Download a backup first if you need it.'))return;
+    activateCloud(migrationRemoteSnapshot,lastRemoteUpdatedAt);
+  });
+  downloadLocalButton.addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(migrationLocalSnapshot,null,2)],{type:'application/json'});
+    const anchor=document.createElement('a');
+    anchor.href=URL.createObjectURL(blob);
+    anchor.download='darjeeling-local-before-sync.json';
+    anchor.click();
+    URL.revokeObjectURL(anchor.href);
+  });
+  document.getElementById('importBackupToCloud').addEventListener('click',()=>{
+    const file=backupFile.files&&backupFile.files[0];
+    if(!file){setupError.textContent='Choose the JSON backup file first.';return}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const imported=validateTripData(JSON.parse(reader.result));
+        if(!hasTripRecords(imported)){setupError.textContent='This backup has no friend, expense or repayment records.';return}
+        if(!window.confirm('Import this backup into your cloud account? It will become the shared trip data for all devices.'))return;
+        uploadChosenSnapshot(imported);
+      }catch(error){
+        setupError.textContent=error.message||'That file is not a valid Darjeeling Trip backup.';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  window.tripCloudSync={
+    scheduleSave,
+    isReady:()=>cloudReady,
+    getUser:()=>activeUser
+  };
+
+  authForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    showAuthMessage('',false);
+    authSubmit.disabled=true;
+    authSubmit.textContent=authMode==='signup'?'Creating account…':'Signing in…';
+    const email=emailInput.value.trim().toLowerCase();
+    const password=passwordInput.value;
+    try{
+      if(!window.supabase||!window.supabase.createClient)throw new Error('Supabase client did not load. Refresh the page and try again.');
+      if(authMode==='signup'){
+        if(password.length<8)throw new Error('Choose a password with at least 8 characters.');
+        if(password!==confirmInput.value)throw new Error('The passwords do not match.');
+        const {data:result,error}=await supabaseClient.auth.signUp({
+          email,password,
+          options:{emailRedirectTo:window.location.origin+window.location.pathname}
+        });
+        if(error)throw error;
+        if(result.session){
+          showAuthMessage('Account created. Connecting your trip…',false);
+          await startAuthenticatedSession(result.session.user);
+        }else{
+          showAuthMessage('Account created. Check your Gmail inbox and confirm your email, then return here and log in.',false);
+        }
+      }else{
+        const {data:result,error}=await supabaseClient.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        await startAuthenticatedSession(result.user);
+      }
+    }catch(error){
+      showAuthMessage(error.message||'Authentication failed. Please try again.',true);
+    }finally{
+      authSubmit.disabled=false;
+      authSubmit.textContent=authMode==='signup'?'Create cloud account':'Log in';
+    }
+  });
+  modeButton.addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+  forgotButton.addEventListener('click',async()=>{
+    const email=emailInput.value.trim().toLowerCase();
+    if(!email){showAuthMessage('Enter your email address first.',true);return}
+    try{
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+        redirectTo:window.location.origin+window.location.pathname
+      });
+      if(error)throw error;
+      showAuthMessage('If an account exists for that address, a password reset email has been sent.',false);
+    }catch(error){showAuthMessage(error.message||'Could not request a password reset.',true)}
+  });
+  document.getElementById('toggleCloudPassword').addEventListener('click',()=>{
+    const show=passwordInput.type==='password';
+    passwordInput.type=show?'text':'password';
+    confirmInput.type=show?'text':'password';
+    document.getElementById('toggleCloudPassword').textContent=show?'Hide':'Show';
+  });
+  document.getElementById('logoutBtn').addEventListener('click',async()=>{
+    if(!window.confirm('Log out of your cloud trip account? All synced data remains saved online.'))return;
+    await supabaseClient.auth.signOut();
+  });
+
+  async function handleAuthState(session){
+    if(session&&session.user){
+      document.body.classList.remove('auth-locked');
+      await startAuthenticatedSession(session.user);
+    }else{
+      activeUser=null;cloudReady=false;
+      if(realtimeChannel){supabaseClient.removeChannel(realtimeChannel);realtimeChannel=null}
+      hideSetupPanel();
+      document.body.classList.remove('cloud-needs-setup');
+      document.body.classList.add('auth-locked');
+      setStatus('Not signed in','idle');
+    }
+  }
+
+  try{
+    if(!window.supabase||!window.supabase.createClient){
+      throw new Error('Supabase client library did not load. Check your internet connection.');
+    }
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
+    supabaseClient.auth.onAuthStateChange((event,session)=>{
+      setTimeout(()=>handleAuthState(session),0);
+    });
+    supabaseClient.auth.getSession().then(({data:result,error})=>{
+      if(error)throw error;
+      if(result.session)handleAuthState(result.session);
+    }).catch(error=>{
+      showAuthMessage(error.message||'Could not read login session.',true);
+    });
+  }catch(error){
+    showAuthMessage(error.message||'Could not connect to Supabase.',true);
+  }
+})();
+</script>
+
 </body></html>
